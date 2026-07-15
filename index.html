@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>作业帮学习机 - APK远程安装工具（可配置版）</title>
+    <style>
+        :root {
+            --primary: #4A7DFF;
+            --primary-dark: #3568E0;
+            --primary-light: #EEF3FF;
+            --success: #2ECC71;
+            --danger: #E74C3C;
+            --warning: #F39C12;
+            --bg: #F5F7FA;
+            --card-bg: #FFFFFF;
+            --text: #2C3E50;
+            --text-secondary: #7F8C9B;
+            --border: #E1E8F0;
+            --border-focus: #4A7DFF;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.12);
+            --radius: 16px;
+            --radius-sm: 10px;
+            --radius-xs: 6px;
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            -webkit-tap-highlight-color: transparent;
+            background-image: radial-gradient(ellipse at 50% 0%, #e8eef8 0%, #f5f7fa 60%, #f0f3f8 100%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 560px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 36px 32px 32px;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4A7DFF, #6C9FFF, #4A7DFF);
+            background-size: 200% 100%;
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .logo-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--primary-light);
+            border-radius: 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+            font-size: 28px;
+        }
+
+        .header h1 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.3px;
+            margin-bottom: 4px;
+        }
+
+        .header .subtitle {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .form-section {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+            letter-spacing: -0.2px;
+        }
+
+        .form-label .required-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--danger);
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .form-label .icon-small {
+            font-size: 15px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .device-code-input {
+            width: 100%;
+            padding: 14px 16px;
+            padding-right: 50px;
+            font-size: 16px;
+            font-family: 'SF Mono', 'Consolas', 'Monaco', 'Courier New', monospace;
+            letter-spacing: 2px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: #FAFBFC;
+            color: var(--text);
+            transition: var(--transition);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .device-code-input:focus {
+            border-color: var(--border-focus);
+            background: #FFF;
+            box-shadow: 0 0 0 4px rgba(74, 125, 255, 0.08);
+        }
+
+        .device-code-input.valid {
+            border-color: var(--success);
+            background: #F9FDFB;
+            box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.06);
+        }
+
+        .device-code-input.invalid {
+            border-color: var(--danger);
+            background: #FFFBFB;
+            box-shadow: 0 0 0 4px rgba(231, 76, 60, 0.06);
+        }
+
+        .validation-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .validation-hint {
+            font-size: 12px;
+            margin-top: 6px;
+            color: var(--text-secondary);
+            min-height: 18px;
+            transition: var(--transition);
+        }
+
+        .validation-hint.error {
+            color: var(--danger);
+            font-weight: 500;
+        }
+        .validation-hint.success {
+            color: var(--success);
+            font-weight: 500;
+        }
+
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-sm);
+            padding: 32px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            background: #FAFBFC;
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .upload-zone:hover {
+            border-color: #B0C8F8;
+            background: #F8FAFE;
+            box-shadow: var(--shadow-hover);
+        }
+
+        .upload-zone.drag-over {
+            border-color: var(--border-focus);
+            background: var(--primary-light);
+            box-shadow: 0 0 0 8px rgba(74, 125, 255, 0.04);
+            transform: scale(1.01);
+        }
+
+        .upload-zone.has-file {
+            border-color: var(--success);
+            border-style: solid;
+            background: #F9FDFB;
+        }
+
+        .upload-icon {
+            font-size: 42px;
+            margin-bottom: 10px;
+            transition: var(--transition);
+            display: block;
+        }
+
+        .upload-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .upload-text .highlight {
+            color: var(--primary);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 2px;
+        }
+
+        .upload-subtext {
+            font-size: 12px;
+            color: #A0AEC0;
+            margin-top: 4px;
+        }
+
+        .file-info {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            background: #F0FDF4;
+            border: 1px solid #BBF7D0;
+            border-radius: var(--radius-xs);
+            padding: 12px 14px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #166534;
+            font-weight: 500;
+        }
+
+        .file-info.show {
+            display: flex;
+        }
+
+        .file-info .file-icon {
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+        .file-info .file-details {
+            flex: 1;
+            min-width: 0;
+        }
+        .file-info .file-name {
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .file-info .file-size {
+            font-size: 11px;
+            color: #4ADE80;
+            font-weight: 500;
+        }
+        .file-info .remove-file {
+            flex-shrink: 0;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: #FEE2E2;
+            color: #EF4444;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        .file-info .remove-file:hover {
+            background: #FECACA;
+            transform: scale(1.1);
+        }
+
+        #apkFileInput {
+            display: none;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #FFF;
+            background: var(--primary);
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+            margin-top: 6px;
+            -webkit-appearance: none;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            background: var(--primary-dark);
+            box-shadow: 0 6px 20px rgba(74, 125, 255, 0.35);
+            transform: translateY(-1px);
+        }
+        .submit-btn:active:not(:disabled) {
+            transform: scale(0.98);
+            box-shadow: 0 2px 8px rgba(74, 125, 255, 0.25);
+        }
+        .submit-btn:disabled {
+            background: #C4D0E2;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+        .submit-btn.loading {
+            pointer-events: none;
+            color: transparent;
+        }
+        .submit-btn.loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 24px;
+            height: 24px;
+            margin: -12px 0 0 -12px;
+            border: 3px solid rgba(255, 255, 255, 0.35);
+            border-top-color: #FFF;
+            border-radius: 50%;
+            animation: spin 0.7s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .progress-container {
+            display: none;
+            margin-top: 16px;
+        }
+        .progress-container.show {
+            display: block;
+        }
+        .progress-bar-outer {
+            width: 100%;
+            height: 8px;
+            background: #E8EDF4;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .progress-bar-inner {
+            height: 100%;
+            background: linear-gradient(90deg, #4A7DFF, #6C9FFF);
+            border-radius: 10px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        .progress-text {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            font-weight: 500;
+        }
+
+        .result-box {
+            display: none;
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: var(--radius-xs);
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 1.5;
+            animation: fadeInUp 0.3s ease;
+            word-break: break-word;
+        }
+        .result-box.show {
+            display: block;
+        }
+        .result-box.success {
+            background: #F0FDF4;
+            border: 1px solid #BBF7D0;
+            color: #166534;
+        }
+        .result-box.error {
+            background: #FFF5F5;
+            border: 1px solid #FECACA;
+            color: #991B1B;
+        }
+        .result-box.info {
+            background: #FFFBF0;
+            border: 1px solid #FDE68A;
+            color: #92400E;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* 高级设置面板 */
+        .advanced-toggle {
+            text-align: right;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 4px;
+        }
+        .advanced-toggle:hover {
+            color: var(--primary);
+        }
+        .advanced-panel {
+            display: none;
+            background: #F8FAFC;
+            border-radius: var(--radius-xs);
+            padding: 16px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        .advanced-panel.show {
+            display: block;
+        }
+        .advanced-panel label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text);
+            display: block;
+            margin-bottom: 4px;
+        }
+        .advanced-panel input {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 13px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            margin-bottom: 12px;
+            background: #FFF;
+            transition: var(--transition);
+        }
+        .advanced-panel input:focus {
+            border-color: var(--border-focus);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 125, 255, 0.08);
+        }
+        .advanced-panel .hint {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: -8px;
+            margin-bottom: 10px;
+        }
+        .reset-config-btn {
+            background: none;
+            border: 1px dashed var(--border);
+            padding: 6px 12px;
+            border-radius: var(--radius-xs);
+            font-size: 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .reset-config-btn:hover {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 24px 16px 20px;
+                border-radius: var(--radius-sm);
+            }
+            .header h1 {
+                font-size: 19px;
+            }
+            .device-code-input {
+                font-size: 15px;
+                padding: 12px 14px;
+                padding-right: 44px;
+                letter-spacing: 1.5px;
+            }
+            .upload-zone {
+                padding: 24px 14px;
+            }
+            .upload-icon {
+                font-size: 34px;
+            }
+            .submit-btn {
+                padding: 13px 16px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-icon">📦</div>
+            <h1>APK远程安装工具</h1>
+            <p class="subtitle">将APK应用推送安装到作业帮学习机设备</p>
+        </div>
+
+        <!-- 高级配置切换 -->
+        <div class="advanced-toggle" id="advancedToggle">
+            ⚙️ 高级设置 ▾
+        </div>
+        <div class="advanced-panel" id="advancedPanel">
+            <label>API请求地址</label>
+            <input type="text" id="apiUrlInput" placeholder="https://iot-admin.zuoyebang.com/iot-study/appStore/apk" value="https://iot-admin.zuoyebang.com/iot-study/appStore/apk">
+            <div class="hint">安装接口的完整URL（支持GET/POST，默认POST multipart）</div>
+
+            <label>设备码字段名</label>
+            <input type="text" id="deviceCodeFieldInput" placeholder="deviceCode" value="deviceCode">
+            <div class="hint">接口接收设备码的参数名（如 deviceCode, sn, code 等）</div>
+
+            <label>APK文件字段名</label>
+            <input type="text" id="fileFieldInput" placeholder="file" value="file">
+            <div class="hint">接口接收文件的参数名（如 file, apk, upload 等）</div>
+
+            <button type="button" class="reset-config-btn" id="resetConfigBtn">恢复默认配置</button>
+        </div>
+
+        <!-- 表单 -->
+        <form id="installForm" novalidate autocomplete="off">
+            <div class="form-section">
+                <label class="form-label" for="deviceCode">
+                    <span class="required-dot"></span>
+                    <span class="icon-small">🖥️</span> 远程安装设备码
+                </label>
+                <div class="input-wrapper">
+                    <input type="text" id="deviceCode" class="device-code-input" placeholder="请输入7开头的18位设备码" maxlength="18" inputmode="numeric" pattern="^7\d{17}$" autocomplete="off">
+                    <span class="validation-icon" id="validationIcon"></span>
+                </div>
+                <div class="validation-hint" id="validationHint">输入学习机设备上的18位设备码（以7开头）</div>
+            </div>
+
+            <div class="form-section">
+                <label class="form-label">
+                    <span class="required-dot"></span>
+                    <span class="icon-small">📱</span> 选择APK安装包
+                </label>
+                <div class="upload-zone" id="uploadZone">
+                    <span class="upload-icon" id="uploadIcon">⬆️</span>
+                    <p class="upload-text" id="uploadText">拖拽APK文件到此处，或<span class="highlight" id="browseLink">点击浏览</span></p>
+                    <p class="upload-subtext">仅支持 .apk 格式文件</p>
+                </div>
+                <input type="file" id="apkFileInput" accept=".apk,application/vnd.android.package-archive">
+                <div class="file-info" id="fileInfo">
+                    <span class="file-icon">✅</span>
+                    <div class="file-details">
+                        <div class="file-name" id="fileNameDisplay"></div>
+                        <div class="file-size" id="fileSizeDisplay"></div>
+                    </div>
+                    <button type="button" class="remove-file" id="removeFileBtn" title="移除文件">✕</button>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn" id="submitBtn" disabled>
+                🚀 远程安装到学习机
+            </button>
+        </form>
+
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar-outer">
+                <div class="progress-bar-inner" id="progressBarInner"></div>
+            </div>
+            <p class="progress-text" id="progressText">准备上传...</p>
+        </div>
+
+        <div class="result-box" id="resultBox"></div>
+    </div>
+
+    <script>
+        (function() {
+            // ============ DOM 元素引用 ============
+            const form = document.getElementById('installForm');
+            const deviceCodeInput = document.getElementById('deviceCode');
+            const validationIcon = document.getElementById('validationIcon');
+            const validationHint = document.getElementById('validationHint');
+            const uploadZone = document.getElementById('uploadZone');
+            const apkFileInput = document.getElementById('apkFileInput');
+            const uploadIcon = document.getElementById('uploadIcon');
+            const uploadText = document.getElementById('uploadText');
+            const browseLink = document.getElementById('browseLink');
+            const fileInfo = document.getElementById('fileInfo');
+            const fileNameDisplay = document.getElementById('fileNameDisplay');
+            const fileSizeDisplay = document.getElementById('fileSizeDisplay');
+            const removeFileBtn = document.getElementById('removeFileBtn');
+            const submitBtn = document.getElementById('submitBtn');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBarInner = document.getElementById('progressBarInner');
+            const progressText = document.getElementById('progressText');
+            const resultBox = document.getElementById('resultBox');
+
+            // 高级设置元素
+            const advancedToggle = document.getElementById('advancedToggle');
+            const advancedPanel = document.getElementById('advancedPanel');
+            const apiUrlInput = document.getElementById('apiUrlInput');
+            const deviceCodeFieldInput = document.getElementById('deviceCodeFieldInput');
+            const fileFieldInput = document.getElementById('fileFieldInput');
+            const resetConfigBtn = document.getElementById('resetConfigBtn');
+
+            // ============ 默认配置 ============
+            const DEFAULT_CONFIG = {
+                apiUrl: 'https://iot-admin.zuoyebang.com/iot-study/appStore/apk',
+                deviceCodeField: 'deviceCode',
+                fileField: 'file'
+            };
+
+            // 从localStorage加载配置
+            function loadConfig() {
+                try {
+                    const saved = localStorage.getItem('apk_installer_config');
+                    if (saved) {
+                        return JSON.parse(saved);
+                    }
+                } catch (e) {}
+                return { ...DEFAULT_CONFIG };
+            }
+
+            function saveConfig(config) {
+                try {
+                    localStorage.setItem('apk_installer_config', JSON.stringify(config));
+                } catch (e) {}
+            }
+
+            let currentConfig = loadConfig();
+
+            // 应用配置到输入框
+            function applyConfigToInputs() {
+                apiUrlInput.value = currentConfig.apiUrl;
+                deviceCodeFieldInput.value = currentConfig.deviceCodeField;
+                fileFieldInput.value = currentConfig.fileField;
+            }
+
+            function updateConfigFromInputs() {
+                currentConfig.apiUrl = apiUrlInput.value.trim() || DEFAULT_CONFIG.apiUrl;
+                currentConfig.deviceCodeField = deviceCodeFieldInput.value.trim() || DEFAULT_CONFIG.deviceCodeField;
+                currentConfig.fileField = fileFieldInput.value.trim() || DEFAULT_CONFIG.fileField;
+                saveConfig(currentConfig);
+            }
+
+            // 初始化输入框
+            applyConfigToInputs();
+
+            // 高级面板切换
+            advancedToggle.addEventListener('click', function() {
+                const isOpen = advancedPanel.classList.toggle('show');
+                advancedToggle.innerHTML = isOpen ? '⚙️ 高级设置 ▴' : '⚙️ 高级设置 ▾';
+            });
+
+            // 配置输入变化时自动保存
+            [apiUrlInput, deviceCodeFieldInput, fileFieldInput].forEach(input => {
+                input.addEventListener('change', updateConfigFromInputs);
+                input.addEventListener('blur', updateConfigFromInputs);
+            });
+
+            resetConfigBtn.addEventListener('click', function() {
+                currentConfig = { ...DEFAULT_CONFIG };
+                saveConfig(currentConfig);
+                applyConfigToInputs();
+                showResult('info', '已恢复默认API配置');
+            });
+
+            // ============ 状态变量 ============
+            let selectedFile = null;
+            let isDeviceCodeValid = false;
+            let isSubmitting = false;
+
+            // ============ 设备码验证 ============
+            function validateDeviceCode(value) {
+                const cleaned = value.replace(/\s/g, '');
+                if (cleaned.length === 0) {
+                    return { valid: false, error: null, state: 'empty' };
+                }
+                if (!/^\d+$/.test(cleaned)) {
+                    return { valid: false, error: '设备码必须全部为数字', state: 'invalid' };
+                }
+                if (cleaned[0] !== '7') {
+                    return { valid: false, error: '设备码必须以7开头', state: 'invalid' };
+                }
+                if (cleaned.length < 18) {
+                    return { valid: false, error: `还差 ${18 - cleaned.length} 位数字`, state: 'incomplete' };
+                }
+                if (cleaned.length > 18) {
+                    return { valid: false, error: '设备码超过18位，请检查', state: 'invalid' };
+                }
+                if (/^7\d{17}$/.test(cleaned)) {
+                    return { valid: true, error: null, state: 'valid' };
+                }
+                return { valid: false, error: '设备码格式不正确', state: 'invalid' };
+            }
+
+            function updateDeviceCodeUI(validationResult) {
+                const input = deviceCodeInput;
+                const icon = validationIcon;
+                const hint = validationHint;
+
+                input.classList.remove('valid', 'invalid');
+
+                switch (validationResult.state) {
+                    case 'empty':
+                        icon.textContent = '';
+                        hint.textContent = '输入学习机设备上的18位设备码（以7开头）';
+                        hint.className = 'validation-hint';
+                        isDeviceCodeValid = false;
+                        break;
+                    case 'incomplete':
+                        icon.textContent = '⏳';
+                        hint.textContent = validationResult.error;
+                        hint.className = 'validation-hint';
+                        isDeviceCodeValid = false;
+                        break;
+                    case 'invalid':
+                        icon.textContent = '❌';
+                        hint.textContent = validationResult.error;
+                        hint.className = 'validation-hint error';
+                        input.classList.add('invalid');
+                        isDeviceCodeValid = false;
+                        break;
+                    case 'valid':
+                        icon.textContent = '✅';
+                        hint.textContent = '设备码格式正确 ✓';
+                        hint.className = 'validation-hint success';
+                        input.classList.add('valid');
+                        isDeviceCodeValid = true;
+                        break;
+                }
+                updateSubmitButton();
+            }
+
+            deviceCodeInput.addEventListener('input', function() {
+                let value = this.value;
+                const filtered = value.replace(/\D/g, '');
+                if (filtered !== value) {
+                    const cursorPos = this.selectionStart;
+                    this.value = filtered;
+                    const newPos = Math.min(cursorPos, filtered.length);
+                    this.setSelectionRange(newPos, newPos);
+                }
+                if (this.value.length > 18) {
+                    this.value = this.value.slice(0, 18);
+                }
+                updateDeviceCodeUI(validateDeviceCode(this.value));
+            });
+
+            deviceCodeInput.addEventListener('blur', function() {
+                updateDeviceCodeUI(validateDeviceCode(this.value));
+            });
+
+            deviceCodeInput.addEventListener('paste', function(e) {
+                const pastedData = (e.clipboardData || window.clipboardData).getData('text');
+                if (pastedData) {
+                    const filtered = pastedData.replace(/\D/g, '').slice(0, 18);
+                    if (filtered !== pastedData) {
+                        e.preventDefault();
+                        const start = this.selectionStart;
+                        const end = this.selectionEnd;
+                        const currentValue = this.value;
+                        const newValue = currentValue.slice(0, start) + filtered + currentValue.slice(end);
+                        this.value = newValue.slice(0, 18);
+                        const newCursorPos = Math.min(start + filtered.length, this.value.length);
+                        this.setSelectionRange(newCursorPos, newCursorPos);
+                        updateDeviceCodeUI(validateDeviceCode(this.value));
+                    }
+                }
+            });
+
+            // ============ 文件上传处理 ============
+            function handleFileSelect(file) {
+                if (!file) return;
+                const fileName = file.name.toLowerCase();
+                if (!fileName.endsWith('.apk')) {
+                    showResult('error', '⚠️ 请选择有效的APK文件（.apk格式）');
+                    return;
+                }
+                selectedFile = file;
+                updateFileUI();
+                updateSubmitButton();
+                clearResult();
+            }
+
+            function updateFileUI() {
+                if (selectedFile) {
+                    uploadZone.classList.add('has-file');
+                    uploadIcon.textContent = '📦';
+                    uploadText.innerHTML = '已选择APK文件，<span class="highlight" id="browseLink">点击更换</span>';
+                    const newBrowseLink = document.getElementById('browseLink');
+                    if (newBrowseLink) {
+                        newBrowseLink.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            apkFileInput.click();
+                        });
+                    }
+                    fileInfo.classList.add('show');
+                    fileNameDisplay.textContent = selectedFile.name;
+                    fileSizeDisplay.textContent = formatFileSize(selectedFile.size);
+                } else {
+                    uploadZone.classList.remove('has-file');
+                    uploadIcon.textContent = '⬆️';
+                    uploadText.innerHTML = '拖拽APK文件到此处，或<span class="highlight" id="browseLink">点击浏览</span>';
+                    const newBrowseLink = document.getElementById('browseLink');
+                    if (newBrowseLink) {
+                        newBrowseLink.addEventListener('click', function(e) {
+                            e.stopPropagation();
+                            apkFileInput.click();
+                        });
+                    }
+                    fileInfo.classList.remove('show');
+                    fileNameDisplay.textContent = '';
+                    fileSizeDisplay.textContent = '';
+                }
+            }
+
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 B';
+                const units = ['B', 'KB', 'MB', 'GB'];
+                const k = 1024;
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return (bytes / Math.pow(k, i)).toFixed(i > 0 ? 1 : 0) + ' ' + units[i];
+            }
+
+            function removeFile() {
+                selectedFile = null;
+                apkFileInput.value = '';
+                updateFileUI();
+                updateSubmitButton();
+                clearResult();
+                progressContainer.classList.remove('show');
+            }
+
+            uploadZone.addEventListener('click', function(e) {
+                if (e.target === removeFileBtn || removeFileBtn.contains(e.target)) return;
+                apkFileInput.click();
+            });
+
+            browseLink.addEventListener('click', function(e) {
+                e.stopPropagation();
+                apkFileInput.click();
+            });
+
+            apkFileInput.addEventListener('change', function() {
+                if (this.files && this.files.length > 0) {
+                    handleFileSelect(this.files[0]);
+                } else {
+                    removeFile();
+                }
+            });
+
+            removeFileBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                removeFile();
+            });
+
+            uploadZone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.classList.add('drag-over');
+            });
+            uploadZone.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.classList.remove('drag-over');
+            });
+            uploadZone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                e.stopPropagation();
+                this.classList.remove('drag-over');
+                const files = e.dataTransfer.files;
+                if (files && files.length > 0) {
+                    handleFileSelect(files[0]);
+                }
+            });
+
+            document.addEventListener('dragover', function(e) {
+                e.preventDefault();
+            });
+            document.addEventListener('drop', function(e) {
+                if (e.target === uploadZone || uploadZone.contains(e.target)) return;
+                e.preventDefault();
+            });
+
+            // ============ 提交按钮状态 ============
+            function updateSubmitButton() {
+                const canSubmit = isDeviceCodeValid && selectedFile !== null && !isSubmitting;
+                submitBtn.disabled = !canSubmit;
+            }
+
+            // ============ 结果提示 ============
+            function showResult(type, message) {
+                resultBox.className = 'result-box show ' + type;
+                resultBox.textContent = message;
+                resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+
+            function clearResult() {
+                resultBox.className = 'result-box';
+                resultBox.textContent = '';
+            }
+
+            // ============ 进度显示 ============
+            function showProgress(show) {
+                if (show) {
+                    progressContainer.classList.add('show');
+                    progressBarInner.style.width = '0%';
+                    progressText.textContent = '准备上传...';
+                } else {
+                    progressContainer.classList.remove('show');
+                    progressBarInner.style.width = '0%';
+                    progressText.textContent = '';
+                }
+            }
+
+            function updateProgress(percent, text) {
+                progressBarInner.style.width = Math.min(100, Math.max(0, percent)) + '%';
+                if (text) progressText.textContent = text;
+            }
+
+            // ============ 表单提交 ============
+            form.addEventListener('submit', async function(e) {
+                e.preventDefault();
+                if (isSubmitting) return;
+
+                // 刷新配置
+                updateConfigFromInputs();
+
+                const deviceCodeValue = deviceCodeInput.value.replace(/\s/g, '');
+                const validationResult = validateDeviceCode(deviceCodeValue);
+                if (!validationResult.valid) {
+                    showResult('error', '❌ 请输入正确的18位设备码（以7开头）');
+                    deviceCodeInput.focus();
+                    return;
+                }
+                if (!selectedFile) {
+                    showResult('error', '❌ 请选择要安装的APK文件');
+                    return;
+                }
+                if (selectedFile.size === 0) {
+                    showResult('error', '❌ 所选文件无效（文件大小为0），请重新选择');
+                    return;
+                }
+
+                isSubmitting = true;
+                updateSubmitButton();
+                submitBtn.classList.add('loading');
+                clearResult();
+                showProgress(true);
+
+                try {
+                    const formData = new FormData();
+                    formData.append(currentConfig.fileField, selectedFile, selectedFile.name);
+                    formData.append(currentConfig.deviceCodeField, deviceCodeValue);
+
+                    // 打印调试信息到控制台（实际请求）
+                    console.log('🚀 正在发送安装请求...');
+                    console.log('   URL:', currentConfig.apiUrl);
+                    console.log('   设备码字段:', currentConfig.deviceCodeField, '=', deviceCodeValue);
+                    console.log('   文件字段:', currentConfig.fileField, '=', selectedFile.name, '(' + formatFileSize(selectedFile.size) + ')');
+
+                    const result = await uploadWithProgress(currentConfig.apiUrl, formData);
+
+                    if (result.status >= 200 && result.status < 300) {
+                        let responseData = null;
+                        try {
+                            responseData = JSON.parse(result.responseText);
+                        } catch (parseErr) {
+                            responseData = { raw: result.responseText };
+                        }
+                        const successMsg = responseData?.message || responseData?.msg || 'APK已成功提交远程安装请求！';
+                        showResult('success', '✅ ' + successMsg);
+                        updateProgress(100, '完成！');
+                    } else {
+                        let errorMsg = '';
+                        try {
+                            const errData = JSON.parse(result.responseText);
+                            errorMsg = errData?.message || errData?.msg || errData?.error || '';
+                        } catch (parseErr) {
+                            errorMsg = result.responseText?.substring(0, 300) || '';
+                        }
+                        const displayMsg = errorMsg || `服务器返回错误 (HTTP ${result.status})`;
+                        showResult('error', '❌ 安装失败：' + displayMsg);
+                        updateProgress(0, '请求失败');
+                    }
+                } catch (err) {
+                    console.error('请求异常:', err);
+                    let errorMessage = '网络请求失败，请检查网络连接。';
+                    if (err.message.includes('NetworkError')) {
+                        errorMessage = '网络连接失败，请检查API地址是否可访问，或是否存在跨域限制。';
+                    } else if (err.message.includes('timeout')) {
+                        errorMessage = '请求超时，APK文件可能过大或网络较慢，请重试。';
+                    } else if (err.message.includes('abort')) {
+                        errorMessage = '请求被取消。';
+                    } else if (err.message) {
+                        errorMessage = '请求异常：' + err.message;
+                    }
+                    showResult('error', '❌ ' + errorMessage);
+                    updateProgress(0, '请求失败');
+                } finally {
+                    isSubmitting = false;
+                    submitBtn.classList.remove('loading');
+                    updateSubmitButton();
+                }
+            });
+
+            function uploadWithProgress(url, formData) {
+                return new Promise((resolve, reject) => {
+                    const xhr = new XMLHttpRequest();
+                    xhr.open('POST', url, true);
+                    xhr.timeout = 600000; // 10分钟超时
+
+                    xhr.upload.addEventListener('progress', function(e) {
+                        if (e.lengthComputable) {
+                            const percent = Math.round((e.loaded / e.total) * 100);
+                            const loadedSize = formatFileSize(e.loaded);
+                            const totalSize = formatFileSize(e.total);
+                            updateProgress(percent, `上传中... ${loadedSize} / ${totalSize} (${percent}%)`);
+                        } else {
+                            updateProgress(50, `上传中... 已发送 ${formatFileSize(e.loaded)}`);
+                        }
+                    });
+
+                    xhr.addEventListener('load', function() {
+                        resolve({ status: xhr.status, responseText: xhr.responseText });
+                    });
+
+                    xhr.addEventListener('error', function() {
+                        reject(new Error('NetworkError: 无法连接到服务器，请检查URL和网络。'));
+                    });
+
+                    xhr.addEventListener('timeout', function() {
+                        reject(new Error('timeout: 请求超时。'));
+                    });
+
+                    xhr.addEventListener('abort', function() {
+                        reject(new Error('abort: 请求已取消。'));
+                    });
+
+                    xhr.send(formData);
+                });
+            }
+
+            // ============ 初始化 ============
+            function init() {
+                updateDeviceCodeUI(validateDeviceCode(''));
+                updateFileUI();
+                updateSubmitButton();
+                showProgress(false);
+                clearResult();
+            }
+
+            init();
+
+            // 快捷键
+            document.addEventListener('keydown', function(e) {
+                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    if (!submitBtn.disabled && !isSubmitting) {
+                        e.preventDefault();
+                        form.dispatchEvent(new Event('submit', { cancelable: true }));
+                    }
+                }
+            });
+
+            console.log('✅ 工具已就绪，当前API地址:', currentConfig.apiUrl);
+        })();
+    </script>
+</body>
+  </html>
